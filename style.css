@@ -1,0 +1,419 @@
+/* style.css */
+
+/* ===============================================
+   DESIGN TOKENS — single source of truth for the
+   visual language. Change here, changes everywhere.
+   =============================================== */
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-surface: #13131a;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur: 20px;
+  --accent-primary: #7c6ef7; /* Purple — trust, security */
+  --accent-hover: #9b8ff9;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8888a0;
+  --text-muted: #555568;
+  --success: #34d399;
+  --error: #f87171;
+  --warning: #fbbf24;
+  --radius-card: 20px;
+  --radius-input: 10px;
+  --radius-btn: 10px;
+  --transition: 0.2s ease;
+
+  /* JWT part colors — used in the token inspector */
+  --jwt-header: #f87171; /* Red  */
+  --jwt-payload: #a78bfa; /* Purple */
+  --jwt-signature: #34d399; /* Green */
+}
+
+/* ===============================================
+   RESET & BASE
+   =============================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-deep);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  /* Subtle mesh background — positioned layers, not a single gradient */
+  background-image:
+    radial-gradient(
+      ellipse at 20% 50%,
+      rgba(124, 110, 247, 0.08) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(52, 211, 153, 0.06) 0%,
+      transparent 50%
+    );
+}
+
+/* ===============================================
+   VIEW MANAGEMENT — SPA routing without a router
+   =============================================== */
+.view {
+  width: 100%;
+  max-width: 480px;
+  display: none; /* Hidden by default */
+}
+
+.view.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===============================================
+   GLASSMORPHISM CARD
+   The key properties: semi-transparent bg +
+   backdrop-filter blur + subtle border.
+   This creates the "frosted glass" look.
+   =============================================== */
+.glass-card {
+  width: 100%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+
+  /* backdrop-filter is the magic: blurs what's BEHIND the element.
+       This requires the element to have a semi-transparent background. */
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur)); /* Safari prefix */
+
+  border-radius: var(--radius-card);
+  padding: 40px 36px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08); /* Top-edge highlight */
+}
+
+.glass-card.dashboard {
+  max-width: 600px;
+}
+
+/* ===============================================
+   LOGO
+   =============================================== */
+.logo-area {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.logo-icon {
+  font-size: 42px;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 12px rgba(124, 110, 247, 0.5));
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* ===============================================
+   TAB SWITCHER
+   =============================================== */
+.tab-switcher {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-input);
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 4px;
+}
+
+.tab {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.tab.active {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(124, 110, 247, 0.4);
+}
+
+/* ===============================================
+   FORM PANELS
+   =============================================== */
+.form-panel {
+  display: none;
+}
+
+.form-panel.active {
+  display: block;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-input);
+  color: var(--text-primary);
+  font-size: 15px;
+  outline: none;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(124, 110, 247, 0.15);
+}
+
+/* ===============================================
+   BUTTONS
+   =============================================== */
+.btn-primary {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-btn);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+  box-shadow: 0 4px 15px rgba(124, 110, 247, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 20px rgba(124, 110, 247, 0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  padding: 9px 18px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-btn);
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+/* ===============================================
+   STATUS MESSAGES
+   =============================================== */
+.message {
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+.message.hidden {
+  display: none;
+}
+.message.success {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: var(--success);
+}
+.message.error {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: var(--error);
+}
+.message.info {
+  background: rgba(124, 110, 247, 0.1);
+  border-color: rgba(124, 110, 247, 0.3);
+  color: var(--accent-hover);
+}
+
+/* ===============================================
+   DASHBOARD
+   =============================================== */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* ===============================================
+   JWT TOKEN INSPECTOR
+   Splits the raw token string into color-coded
+   segments so the user can see its structure.
+   =============================================== */
+.token-inspector {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.token-display {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  word-break: break-all;
+  line-height: 1.8;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.token-dot {
+  color: var(--text-muted);
+}
+.header-part {
+  color: var(--jwt-header);
+}
+.payload-part {
+  color: var(--jwt-payload);
+}
+.signature-part {
+  color: var(--jwt-signature);
+}
+
+.token-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+}
+
+.legend-item::before {
+  content: "●";
+  font-size: 8px;
+}
+
+.legend-item.header-part {
+  color: var(--jwt-header);
+}
+.legend-item.payload-part {
+  color: var(--jwt-payload);
+}
+.legend-item.signature-part {
+  color: var(--jwt-signature);
+}
+
+/* ===============================================
+   PAYLOAD DISPLAY
+   =============================================== */
+.payload-display {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+pre {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  color: var(--success);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ===============================================
+   RESPONSIVE
+   =============================================== */
+@media (max-width: 520px) {
+  .glass-card {
+    padding: 28px 20px;
+  }
+  .token-display {
+    font-size: 10px;
+  }
+}

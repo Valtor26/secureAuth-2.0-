@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- index.html -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureAuth</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- =============================================
+         AUTH VIEW — shown when no JWT is in storage
+         ============================================= -->
+    <div id="auth-view" class="view active">
+      <div class="glass-card">
+        <div class="logo-area">
+          <div class="logo-icon">&#128274;</div>
+          <h1>SecureAuth</h1>
+          <p class="tagline">Stateless JWT Authentication</p>
+        </div>
+
+        <!-- Tab switcher: controls which form panel is visible -->
+        <div class="tab-switcher">
+          <button class="tab active" data-target="login-panel">Login</button>
+          <button class="tab" data-target="register-panel">Register</button>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div id="login-panel" class="form-panel active">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input
+              type="text"
+              id="login-username"
+              placeholder="Enter username"
+              autocomplete="username"
+            />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Enter password"
+              autocomplete="current-password"
+            />
+          </div>
+          <button id="login-btn" class="btn-primary">Sign In</button>
+        </div>
+
+        <!-- REGISTER PANEL -->
+        <div id="register-panel" class="form-panel">
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <input
+              type="text"
+              id="reg-username"
+              placeholder="Choose a username"
+              autocomplete="username"
+            />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input
+              type="password"
+              id="reg-password"
+              placeholder="Choose a password"
+              autocomplete="new-password"
+            />
+          </div>
+          <button id="register-btn" class="btn-primary">Create Account</button>
+        </div>
+
+        <!-- Unified status message area — JS writes to this -->
+        <div id="auth-message" class="message hidden"></div>
+      </div>
+    </div>
+
+    <!-- =============================================
+         DASHBOARD VIEW — shown after successful login
+         ============================================= -->
+    <div id="dashboard-view" class="view">
+      <div class="glass-card dashboard">
+        <div class="dashboard-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p id="welcome-message" class="tagline">Loading...</p>
+          </div>
+          <button id="logout-btn" class="btn-secondary">Logout</button>
+        </div>
+
+        <!-- JWT Inspector: educational tool to show what the token looks like -->
+        <div class="token-inspector">
+          <h3>Your Active JWT</h3>
+          <div class="token-display">
+            <span
+              id="token-header"
+              class="token-part header-part"
+              title="Header"
+            ></span>
+            <span class="token-dot">.</span>
+            <span
+              id="token-payload"
+              class="token-part payload-part"
+              title="Payload"
+            ></span>
+            <span class="token-dot">.</span>
+            <span
+              id="token-signature"
+              class="token-part signature-part"
+              title="Signature"
+            ></span>
+          </div>
+          <div class="token-legend">
+            <span class="legend-item header-part">Header</span>
+            <span class="legend-item payload-part">Payload</span>
+            <span class="legend-item signature-part">Signature</span>
+          </div>
+        </div>
+
+        <!-- Decoded payload display -->
+        <div class="payload-display">
+          <h3>Decoded Payload</h3>
+          <pre id="payload-json"></pre>
+        </div>
+
+        <div id="dashboard-message" class="message hidden"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
