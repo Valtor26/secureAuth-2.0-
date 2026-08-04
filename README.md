@@ -1,6 +1,6 @@
 # SecureAuth 🔐
 
-A full-stack, stateless JWT authentication system built entirely from scratch - no frameworks, no external JWT libraries, no magic. Every cryptographic operation is implemented using PHP 8 native functions to demonstrate a raw understanding of token lifecycles, password security, and network-level attack prevention.
+A full-stack, stateless JWT authentication system built entirely from scratch. No frameworks, no external JWT libraries, no magic. Every cryptographic operation is implemented using PHP 8 native functions to demonstrate a raw understanding of token lifecycles, password security, and network-level attack prevention.
 
 ---
 
@@ -43,7 +43,7 @@ SecureAuth is a login and registration system where:
 4. The client stores the JWT in `localStorage` and sends it as a `Bearer` token on every subsequent request
 5. Protected endpoints verify the token's **cryptographic signature** - no database session lookup required
 
-The server is completely **stateless**: it stores no session data. The JWT itself carries all identity information, and the signature proves it hasn't been tampered with.
+The server is completely **stateless**. It stores no session data. The JWT itself carries all identity information, and the signature proves it has not been tampered with.
 
 ---
 
@@ -57,7 +57,7 @@ Most developers use libraries like `firebase/php-jwt` or `lcobucci/jwt`. This pr
 - How BCrypt embeds the salt inside its own output string
 - How PDO prepared statements prevent SQL injection at the wire level
 
-Understanding the mechanism - not just the API - is what separates a developer who can debug authentication failures from one who cannot.
+Understanding the mechanism, not just the API, is what separates a developer who can debug authentication failures from one who cannot.
 
 ---
 
@@ -76,13 +76,12 @@ Understanding the mechanism - not just the API - is what separates a developer w
 ## Project Structure
 
 ```
-secureauth/
+secureAuth-2.0-/
 ├── index.html          # Single Page Application shell
 ├── style.css           # Glassmorphism dark mode UI
 ├── app.js              # Client-side state machine + Fetch API engine
 ├── config.php          # PDO connection + JWT constants
 ├── schema.sql          # MySQL table definition
-├── .htaccess           # Apache rules (AllowOverride, security headers)
 └── api/
     ├── jwt.php         # Raw JWT engine (generate + verify)
     ├── register.php    # POST /api/register.php
@@ -135,9 +134,9 @@ $hash = password_hash($password, PASSWORD_BCRYPT);
 
 **Key properties:**
 - Automatically generates a cryptographically random **salt** per user, embedded in the output string
-- **Cost factor** (default 10) means 2¹⁰ = 1024 internal rounds - deliberately slow (~100ms), making brute-force economically infeasible
-- Two identical passwords produce completely different hashes (the random salt prevents rainbow table attacks)
-- The salt is stored inside the hash string itself - `password_verify()` extracts it automatically
+- **Cost factor** (default 10) means 2¹⁰ = 1024 internal rounds, deliberately slow (about 100ms), making brute-force economically infeasible
+- Two identical passwords produce completely different hashes because the random salt prevents rainbow table attacks
+- The salt is stored inside the hash string itself, and `password_verify()` extracts it automatically
 
 **How verification works:**
 
@@ -147,7 +146,7 @@ Login:   BCrypt("mypassword" + SALT_from_db) → compare → match ✓
 Login:   BCrypt("wrongpass"  + SALT_from_db) → compare → no match ✗
 ```
 
-The salt is never regenerated on login - it is read from the stored hash. This is why `password_verify()` is always correct and `password_hash()` must never be used for comparison.
+The salt is never regenerated on login. It is read from the stored hash. This is why `password_verify()` is always correct and `password_hash()` must never be used for comparison.
 
 ---
 
@@ -178,11 +177,11 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c   ← Signature
 }
 ```
 
-- `sub` - Subject (user ID). Immutable, unlike a username.
-- `iat` - Issued At (Unix timestamp)
-- `exp` - Expiration (Unix timestamp). Token self-expires without server state.
+- `sub` is the subject, or user ID. It is immutable, unlike a username.
+- `iat` is the issued-at timestamp.
+- `exp` is the expiration timestamp. The token self-expires without server state.
 
-**Important:** The payload is NOT encrypted. It is only Base64URL-encoded - anyone can decode it. Security comes from the Signature, not secrecy of the payload. Never store sensitive data (passwords, secrets) in a JWT payload.
+**Important:** The payload is NOT encrypted. It is only Base64URL-encoded, so anyone can decode it. Security comes from the signature, not secrecy of the payload. Never store sensitive data such as passwords or secrets in a JWT payload.
 
 ---
 
@@ -215,7 +214,7 @@ This prevents **length-extension attacks** that would be possible with a naive `
 
 ### 4. Timing-Safe Comparison
 
-PHP's `===` operator short-circuits - it stops comparing the moment it finds a differing byte. This creates a timing side-channel: an attacker can measure microsecond differences in response times to guess the correct signature one byte at a time.
+PHP's `===` operator short-circuits. It stops comparing the moment it finds a differing byte. This creates a timing side-channel: an attacker can measure microsecond differences in response times to guess the correct signature one byte at a time.
 
 ```php
 // VULNERABLE - leaks information through response time:
@@ -231,7 +230,7 @@ if (hash_equals($expected, $received)) { ... }
 
 ### 5. User Enumeration Prevention
 
-If a login endpoint returns different responses for "username not found" vs "wrong password", an attacker can probe the system to discover valid usernames. Even with identical messages, different response times leak the same information (BCrypt takes ~100ms; an early return for missing users takes ~1ms).
+If a login endpoint returns different responses for "username not found" versus "wrong password", an attacker can probe the system to discover valid usernames. Even with identical messages, different response times leak the same information because BCrypt takes about 100ms while an early return for missing users takes about 1ms.
 
 **Defence - always run `password_verify()`, even for missing users:**
 
@@ -246,13 +245,13 @@ if (!$user || !$passwordValid) {
 }
 ```
 
-Both code paths now take identical ~100ms. The attacker learns nothing from the clock.
+Both code paths now take nearly identical time. The attacker learns nothing from the clock.
 
 ---
 
 ### 6. SQL Injection Prevention
 
-User input is never concatenated into SQL strings. PDO prepared statements send the query template and data as two separate messages to MySQL - the data cannot be interpreted as SQL code.
+User input is never concatenated into SQL strings. PDO prepared statements send the query template and data as two separate messages to MySQL, so the data cannot be interpreted as SQL code.
 
 ```php
 // VULNERABLE:
@@ -283,9 +282,8 @@ Registers a new user.
 | Status | Meaning |
 |---|---|
 | 201 | Account created successfully |
-| 400 | Missing fields |
 | 409 | Username already taken |
-| 422 | Validation failed (username too short, password too short) |
+| 422 | Validation failed (username too short, password too short, or malformed input) |
 | 500 | Internal server error |
 
 ---
@@ -409,18 +407,15 @@ dashboardView.classList.add('active');
 
 1. Start XAMPP Control Panel and start **Apache** and **MySQL**
 
-2. Place the project folder inside XAMPP's web root:
+2. Place the project folder inside XAMPP's web root. For this workspace, the folder name is:
    ```
-   Windows:  C:\xampp\htdocs\secureauth\
-   macOS:    /Applications/XAMPP/htdocs/secureauth/
-   Linux:    /opt/lampp/htdocs/secureauth/
+   C:\xampp\htdocs\secureAuth-2.0-\
    ```
+   or the equivalent path for your OS.
 
-3. Enable `.htaccess` - open `httpd.conf` (XAMPP → Apache → Config) and change:
-   ```apache
-   AllowOverride None  →  AllowOverride All
-   ```
-   Then restart Apache.
+3. Start Apache and MySQL in XAMPP.
+
+> This project does not rely on a root `.htaccess` file for basic functionality, so no extra Apache rewrite config is required unless you want to add custom rules for your local environment.
 
 ### Database Setup
 
@@ -446,7 +441,7 @@ define('JWT_SECRET', 'your-long-random-secret-here');
 define('JWT_EXPIRY',  3600);    // Token lifetime in seconds
 ```
 
-Open the app at: **`http://localhost/secureauth`**
+Open the app at: **`http://localhost/secureAuth-2.0-`**
 
 ---
 
@@ -454,21 +449,21 @@ Open the app at: **`http://localhost/secureauth`**
 
 **Register:**
 ```bash
-curl -X POST http://localhost/secureauth/api/register.php \
+curl -X POST http://localhost/secureAuth-2.0-/api/register.php \
   -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"password123"}'
 ```
 
 **Login:**
 ```bash
-curl -X POST http://localhost/secureauth/api/login.php \
+curl -X POST http://localhost/secureAuth-2.0-/api/login.php \
   -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"password123"}'
 ```
 
 **Access protected route:**
 ```bash
-curl -X GET http://localhost/secureauth/api/dashboard.php \
+curl -X GET http://localhost/secureAuth-2.0-/api/dashboard.php \
   -H "Authorization: Bearer <paste token here>"
 ```
 
